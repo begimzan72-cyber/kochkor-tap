@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тапта Оюну</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; background: #121212; color: #fff; display: flex; flex-direction: column; height: 100vh; }
+    header { display: flex; justify-content: space-around; padding: 14px; background: #1e1e1e; font-size: 16px; }
+    #arena { position: relative; flex: 1; margin: 16px; border: 1px solid #444; border-radius: 16px; overflow: hidden; background: #181818; }
+    #target { position: absolute; width: 78px; height: 78px; border-radius: 50%; background: orange; color: #000; font-weight: bold; border: none; font-size: 16px; display: none; }
+    #start { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 14px 28px; font-size: 18px; border-radius: 10px; border: none; background: #ff9800; color: #000; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Упай: <span id="score">0</span></div>
+    <div>Рекорд: <span id="best">0</span></div>
+    <div>Убакыт: <span id="time">25</span>с</div>
+  </header>
+  <div id="arena">
+    <button id="start">Баштоо</button>
+    <button id="target">ТАП</button>
+  </div>
+  <script>
+    const arena = document.getElementById('arena');
+    const target = document.getElementById('target');
+    const startBtn = document.getElementById('start');
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const timeEl = document.getElementById('time');
+
+    let score = 0, time = 25, timer = null;
+    let best = Number(localStorage.getItem('kochkor_best') || 0);
+    bestEl.textContent = best;
+
+    function moveTarget() {
+      const maxX = Math.max(0, arena.clientWidth - target.offsetWidth);
+      const maxY = Math.max(0, arena.clientHeight - target.offsetHeight);
+      target.style.left = Math.random() * maxX + 'px';
+      target.style.top = Math.random() * maxY + 'px';
+    }
+
+    startBtn.onclick = () => {
+      score = 0; time = 25;
+      scoreEl.textContent = score;
+      timeEl.textContent = time;
+      startBtn.style.display = 'none';
+      target.style.display = 'block';
+      moveTarget();
+      clearInterval(timer);
+      timer = setInterval(() => {
+        time--;
+        timeEl.textContent = time;
+        if (time <= 0) {
+          clearInterval(timer);
+          target.style.display = 'none';
+          startBtn.textContent = 'Кайта баштоо';
+          startBtn.style.display = 'block';
+          if (score > best) {
+            best = score;
+            localStorage.setItem('kochkor_best', best);
+            bestEl.textContent = best;
+          }
+        }
+      }, 1000);
+    };
+
+    target.onclick = () => {
+      score++;
+      scoreEl.textContent = score;
+      moveTarget();
+    };
+  </script>
+</body>
+</html>
