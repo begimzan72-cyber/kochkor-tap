@@ -1,49 +1,66 @@
-name: Build Android AAB
+name: Build Android APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Репозиторийди алуу
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Node.js 20
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
 
-      - uses: actions/setup-java@v4
+      - name: Java 21
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '21'
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install Capacitor & create Android project
+      - name: npm пакеттерин орнотуу
         run: |
-          npm install
-          mkdir -p www
-          cp index.html www/index.html
-          npx cap add android
-          npx cap sync android
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
-      - name: Build Debug APK (for quick install)
+      - name: Android платформасын даярдоо
         run: |
-          cd android
-          ./gradlew assembleDebug
+          if [ ! -d android ]; then
+            CORE_VER=$(node -p "require('./node_modules/@capacitor/core/package.json').version")
+            npm install --no-save "@capacitor/android@${CORE_VER}"
+            npx cap add android
+          fi
 
-      - name: Build Release AAB
+      - name: Веб файлдарды webDir папкасына көчүрүү
         run: |
-          cd android
-          ./gradlew bundleRelease
+          WEB=$(node -p "require('./capacitor.config.json').webDir || 'www'")
+          if [ "$WEB" != "." ]; then
+            mkdir -p "$WEB"
+            rsync -a --exclude node_modules --exclude android --exclude .git --exclude .github --exclude "$WEB" ./ "$WEB"/
+          fi
 
-      - name: Upload artifacts
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Debug APK чогултуу
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: APK артефакт катары сактоо
         uses: actions/upload-artifact@v4
         with:
-          name: kochkor-tap-builds
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/bundle/release/app-release.aab
+          name: kochkor-tap-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
