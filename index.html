@@ -169,7 +169,6 @@
         speedEl.textContent = 'Ылдамдык: ' + ((vx || vy) ? 5 : 0);
       }
 
-      // Камера
       const camX = player.x - canvas.width / 2;
       const camY = player.y - canvas.height / 2;
 
@@ -177,7 +176,6 @@
       ctx.save();
       ctx.translate(-camX, -camY);
 
-      // Жолдор жана торчо
       ctx.fillStyle = '#252a32';
       ctx.fillRect(0, 0, world.w, world.h);
       ctx.strokeStyle = '#38414e';
@@ -189,7 +187,6 @@
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(world.w, y); ctx.stroke();
       }
 
-      // Имараттар
       for (const b of buildings) {
         ctx.fillStyle = '#4b6584';
         ctx.fillRect(b.x, b.y, b.w, b.h);
@@ -197,7 +194,6 @@
         ctx.strokeRect(b.x, b.y, b.w, b.h);
       }
 
-      // Унаа
       ctx.save();
       ctx.translate(car.x, car.y);
       ctx.rotate(car.angle);
@@ -210,7 +206,6 @@
       ctx.fillRect(car.w / 2 - 4, car.h / 2 - 11, 4, 7);
       ctx.restore();
 
-      // Жөө адам
       if (!player.inCar) {
         ctx.save();
         ctx.translate(player.x, player.y);

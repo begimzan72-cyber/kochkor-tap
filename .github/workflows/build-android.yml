@@ -27,7 +27,6 @@ jobs:
           npm install
           mkdir -p www
           cp index.html www/index.html
-          sed -i 's/"webDir": "\."/"webDir": "www"/' capacitor.config.json
           npx cap add android
           npx cap sync android
 
@@ -36,7 +35,7 @@ jobs:
           cd android
           ./gradlew assembleDebug
 
-      - name: Build Release AAB (unsigned / debug-signed check)
+      - name: Build Release AAB
         run: |
           cd android
           ./gradlew bundleRelease
